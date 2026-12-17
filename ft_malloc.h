@@ -14,14 +14,13 @@
 # define FT_MALLOC_H
 
 # include <stdlib.h>
+# include <stddef.h>
 # include <pthread.h>
 
 typedef struct s_list_gc
 {
-	struct s_list_gc	*prev;
+	_Alignas(max_align_t) struct s_list_gc	*prev;
 	struct s_list_gc	*next;
-	void				*pad1;
-	void				*pad2;
 }	t_list_gc;
 
 void		free_all(void);

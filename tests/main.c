@@ -11,6 +11,8 @@
 /* ************************************************************************** */
 
 #include <stdio.h>
+#include <assert.h>
+#include <stdint.h>
 #include <pthread.h>
 #include <string.h>
 #include <unistd.h>
@@ -81,6 +83,18 @@ void	*thread_func(void *arg)
 	return (NULL);
 }
 
+static void	test_allocation_contract(void)
+{
+	void *p;
+
+	assert(ft_malloc(SIZE_MAX) == NULL);
+	p = ft_malloc(sizeof(max_align_t));
+	assert(p != NULL);
+	assert((uintptr_t)p % _Alignof(max_align_t) == 0);
+	ft_free(p);
+	ft_free(NULL);
+}
+
 static void	test_free_all(void)
 {
 	void	*leak1;
@@ -94,6 +108,8 @@ static void	test_free_all(void)
 		memset(leak2, 'B', 200);
 	printf("Calling free_all() to clean up remaining allocations...\n");
 	free_all();
+	assert(*get_manager() == NULL);
+	free_all();
 }
 
 int			main(void)
@@ -105,6 +121,7 @@ int			main(void)
 	int				i;
 	int				ret;
 
+	test_allocation_contract();
 	total_success = 0;
 	total_fail = 0;
 	printf("Starting multi-threaded ft_malloc test ");

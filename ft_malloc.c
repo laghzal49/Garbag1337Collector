@@ -12,6 +12,7 @@
 
 #include "ft_malloc.h"
 #include <stdlib.h>
+#include <stdint.h>
 
 t_list_gc	**get_manager(void)
 {
@@ -31,6 +32,8 @@ void	*ft_malloc(size_t size)
 {
 	t_list_gc	*node;
 
+	if (size > SIZE_MAX - sizeof(t_list_gc))
+		return (NULL);
 	pthread_mutex_lock(get_malloc_mutex());
 	node = malloc(sizeof(t_list_gc) + size);
 	if (!node)
